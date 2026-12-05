@@ -112,7 +112,7 @@ public final class EntityPacketRewriter25w14craftmine extends EntityRewriter<Cli
     protected void registerRewrites() {
         final EntityDataTypes1_21_5 mappedEntityDataTypes = VersionedTypes.V1_21_5.entityDataTypes;
         filter().mapDataType(mappedEntityDataTypes::byId);
-        registerEntityDataTypeHandler1_20_3(
+        registerEntityDataTypeHandler(
             mappedEntityDataTypes.itemType,
             mappedEntityDataTypes.blockStateType,
             mappedEntityDataTypes.optionalBlockStateType,

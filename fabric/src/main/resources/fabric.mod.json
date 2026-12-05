@@ -23,7 +23,7 @@
   },
   "depends": {
     "viafabric": ">=0.4.14",
-    "viabackwards": ">=5.12.3"
+    "viabackwards": ">=5.12.4-SNAPSHOT"
   },
   "custom": {
     "modmenu:api": true,

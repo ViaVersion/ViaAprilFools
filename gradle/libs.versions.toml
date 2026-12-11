@@ -1,5 +1,5 @@
 [versions]
-viaversion = "5.12.4-SNAPSHOT"
+viaversion = "5.13.0"
 velocity = "3.4.0"
 
 [libraries]

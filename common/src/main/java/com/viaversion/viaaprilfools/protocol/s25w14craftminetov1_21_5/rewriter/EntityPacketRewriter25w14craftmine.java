@@ -40,8 +40,8 @@ public final class EntityPacketRewriter25w14craftmine extends EntityRewriter<Cli
 
     public static final EntityTypes25w14craftmine[] PET_ENTITIES = new EntityTypes25w14craftmine[]{
         EntityTypes25w14craftmine.PET_ARMADILLO, EntityTypes25w14craftmine.PET_AXOLOTL, EntityTypes25w14craftmine.PET_BEE,
-        EntityTypes25w14craftmine.CAT, EntityTypes25w14craftmine.PET_FOX, EntityTypes25w14craftmine.PET_TURTLE, EntityTypes25w14craftmine.PET_POLAR_BEAR,
-        EntityTypes25w14craftmine.PET_SLIME, EntityTypes25w14craftmine.PET_WOLF, EntityTypes25w14craftmine.PET_CREEPER, EntityTypes25w14craftmine.PET_CHICKEN,
+        EntityTypes25w14craftmine.PET_FOX, EntityTypes25w14craftmine.PET_TURTLE, EntityTypes25w14craftmine.PET_POLAR_BEAR,
+        EntityTypes25w14craftmine.PET_SLIME, EntityTypes25w14craftmine.PET_CREEPER, EntityTypes25w14craftmine.PET_CHICKEN,
         EntityTypes25w14craftmine.PET_FROG, EntityTypes25w14craftmine.PET_COW, EntityTypes25w14craftmine.PET_MOOSHROOM
     };
 
@@ -126,9 +126,12 @@ public final class EntityPacketRewriter25w14craftmine extends EntityRewriter<Cli
 
         // Pets are tamable animals and the normal entities are just animals
         for (final EntityTypes25w14craftmine entity : PET_ENTITIES) {
-            filter().type(entity).removeIndex(17); // Flags
             filter().type(entity).removeIndex(18); // Owner
+            filter().type(entity).removeIndex(17); // Flags
         }
+        filter().type(EntityTypes25w14craftmine.PET_SLIME).removeIndex(16); // Baby
+        filter().type(EntityTypes25w14craftmine.PET_CREEPER).removeIndex(16); // Baby
+        filter().type(EntityTypes25w14craftmine.CAT).index(20).toIndex(22); // Collar color
     }
 
     @Override

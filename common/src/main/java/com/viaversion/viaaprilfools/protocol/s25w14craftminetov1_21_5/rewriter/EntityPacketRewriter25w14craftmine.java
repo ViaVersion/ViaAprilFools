@@ -56,6 +56,8 @@ public final class EntityPacketRewriter25w14craftmine extends EntityRewriter<Cli
         registerRemoveEntities(ClientboundPackets25w14craftmine.REMOVE_ENTITIES);
         registerPlayerAbilities(ClientboundPackets25w14craftmine.PLAYER_ABILITIES);
         registerGameEvent(ClientboundPackets25w14craftmine.GAME_EVENT);
+        registerMobEffect(ClientboundPackets25w14craftmine.UPDATE_MOB_EFFECT);
+        registerMobEffect(ClientboundPackets25w14craftmine.REMOVE_MOB_EFFECT);
 
         protocol.registerClientbound(ClientboundPackets25w14craftmine.LOGIN, wrapper -> {
             final int entityId = wrapper.passthrough(Types.INT);

@@ -65,7 +65,7 @@ public final class ComponentRewriter25w14craftmine extends NBTComponentRewriter<
             return;
         }
 
-        final CompoundTag lodestoneTracker = getNamespacedCompoundTag(componentsTag, "lodestoneTracker");
+        final CompoundTag lodestoneTracker = getNamespacedCompoundTag(componentsTag, "lodestone_tracker");
         if (lodestoneTracker != null) {
             lodestoneTracker.remove("exits");
         }

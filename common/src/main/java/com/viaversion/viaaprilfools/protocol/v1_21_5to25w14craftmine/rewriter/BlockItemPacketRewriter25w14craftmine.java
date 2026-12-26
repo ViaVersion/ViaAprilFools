@@ -43,16 +43,8 @@ import com.viaversion.viaversion.rewriter.BlockRewriter;
 import com.viaversion.viaversion.rewriter.RecipeDisplayRewriter;
 import com.viaversion.viaversion.rewriter.StructuredItemRewriter;
 import com.viaversion.viaversion.util.Limit;
-import java.util.List;
 
 public final class BlockItemPacketRewriter25w14craftmine extends StructuredItemRewriter<ClientboundPacket1_21_5, ServerboundPacket25w14craftmine, Protocol1_21_5To_25w14craftmine> {
-
-    public static final List<StructuredDataKey<?>> NEW_DATA_TO_REMOVE = List.of(
-        StructuredDataKeys25w14craftmine.ITEM_EXCHANGE_VALUE, StructuredDataKeys25w14craftmine.WORLD_EFFECT_UNLOCK, StructuredDataKeys25w14craftmine.WORLD_EFFECT_HINT,
-        StructuredDataKeys25w14craftmine.MINE_ACTIVE, StructuredDataKeys25w14craftmine.SPECIAL_MINE, StructuredDataKeys25w14craftmine.MINE_COMPLETED,
-        StructuredDataKeys25w14craftmine.WORLD_MODIFIERS, StructuredDataKeys25w14craftmine.DIMENSION_ID, StructuredDataKeys25w14craftmine.ROOM, StructuredDataKeys25w14craftmine.SKY,
-        StructuredDataKeys25w14craftmine.TROPHY_TYPE, StructuredDataKeys25w14craftmine.MOB_TROPHY_TYPE
-    );
 
     public static final int NEW_CRAFTING_SLOTS = 5;
     public static final int PLAYER_INVENTORY_ID = 0;
@@ -265,8 +257,6 @@ public final class BlockItemPacketRewriter25w14craftmine extends StructuredItemR
     public static void downgradeItemData(final Item item, final StructuredDataContainer container) {
         container.replace(StructuredDataKeys25w14craftmine.LODESTONE_TRACKER, StructuredDataKey.LODESTONE_TRACKER,
             tracker -> new LodestoneTracker(tracker.position(), tracker.tracked()));
-
-        container.remove(NEW_DATA_TO_REMOVE);
     }
 
 }

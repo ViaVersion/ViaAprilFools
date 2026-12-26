@@ -30,7 +30,6 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.rewriter.text.NBTComponentRewriter;
 
-import static com.viaversion.viaaprilfools.protocol.v1_21_5to25w14craftmine.rewriter.BlockItemPacketRewriter25w14craftmine.NEW_DATA_TO_REMOVE;
 import static com.viaversion.viaversion.util.TagUtil.getNamespacedCompoundTag;
 
 public final class ComponentRewriter25w14craftmine extends NBTComponentRewriter<ClientboundPacket25w14craftmine> implements TranslatableRewriter {
@@ -69,8 +68,6 @@ public final class ComponentRewriter25w14craftmine extends NBTComponentRewriter<
         if (lodestoneTracker != null) {
             lodestoneTracker.remove("exits");
         }
-
-        removeDataComponents(componentsTag, NEW_DATA_TO_REMOVE);
     }
 
     @Override

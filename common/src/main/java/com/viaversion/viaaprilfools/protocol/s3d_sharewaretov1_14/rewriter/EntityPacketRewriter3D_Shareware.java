@@ -24,7 +24,6 @@ import com.viaversion.viaaprilfools.protocol.s3d_sharewaretov1_14.Protocol3D_Sha
 import com.viaversion.viaaprilfools.protocol.s3d_sharewaretov1_14.packet.ClientboundPackets3D_Shareware;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.entitydata.EntityData;
-import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
 import com.viaversion.viaversion.api.rewriter.RewriterBase;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.Types1_14;
@@ -38,46 +37,40 @@ public class EntityPacketRewriter3D_Shareware extends RewriterBase<Protocol3D_Sh
 
     @Override
     public void registerPackets() {
-        this.protocol.registerClientbound(ClientboundPackets3D_Shareware.ADD_MOB, new PacketHandlers() {
-            @Override
-            public void register() {
-                map(Types.VAR_INT); // 0 - Entity ID
-                map(Types.UUID); // 1 - Entity UUID
-                map(Types.VAR_INT); // 2 - Entity Type
-                map(Types.DOUBLE); // 3 - X
-                map(Types.DOUBLE); // 4 - Y
-                map(Types.DOUBLE); // 5 - Z
-                map(Types.BYTE); // 6 - Yaw
-                map(Types.BYTE); // 7 - Pitch
-                map(Types.BYTE); // 8 - Head Pitch
-                map(Types.SHORT); // 9 - Velocity X
-                map(Types.SHORT); // 10 - Velocity Y
-                map(Types.SHORT); // 11 - Velocity Z
-                map(Types1_14.ENTITY_DATA_LIST); // 12 - Entity data
-                handler(packetWrapper -> handleEntityData(packetWrapper.user(), packetWrapper.get(Types1_14.ENTITY_DATA_LIST, 0)));
-            }
+        this.protocol.registerClientbound(ClientboundPackets3D_Shareware.ADD_MOB, wrapper -> {
+            wrapper.passthrough(Types.VAR_INT); // 0 - Entity ID
+            wrapper.passthrough(Types.UUID); // 1 - Entity UUID
+            wrapper.passthrough(Types.VAR_INT); // 2 - Entity Type
+            wrapper.passthrough(Types.DOUBLE); // 3 - X
+            wrapper.passthrough(Types.DOUBLE); // 4 - Y
+            wrapper.passthrough(Types.DOUBLE); // 5 - Z
+            wrapper.passthrough(Types.BYTE); // 6 - Yaw
+            wrapper.passthrough(Types.BYTE); // 7 - Pitch
+            wrapper.passthrough(Types.BYTE); // 8 - Head Pitch
+            wrapper.passthrough(Types.SHORT); // 9 - Velocity X
+            wrapper.passthrough(Types.SHORT); // 10 - Velocity Y
+            wrapper.passthrough(Types.SHORT); // 11 - Velocity Z
+            final List<EntityData> entityData = wrapper.passthrough(Types1_14.ENTITY_DATA_LIST); // 12 - Entity data
+
+            handleEntityData(wrapper.user(), entityData);
         });
-        this.protocol.registerClientbound(ClientboundPackets3D_Shareware.ADD_PLAYER, new PacketHandlers() {
-            @Override
-            public void register() {
-                map(Types.VAR_INT); // 0 - Entity ID
-                map(Types.UUID); // 1 - Player UUID
-                map(Types.DOUBLE); // 2 - X
-                map(Types.DOUBLE); // 3 - Y
-                map(Types.DOUBLE); // 4 - Z
-                map(Types.BYTE); // 5 - Yaw
-                map(Types.BYTE); // 6 - Pitch
-                map(Types1_14.ENTITY_DATA_LIST); // 7 - Entity data
-                handler(packetWrapper -> handleEntityData(packetWrapper.user(), packetWrapper.get(Types1_14.ENTITY_DATA_LIST, 0)));
-            }
+        this.protocol.registerClientbound(ClientboundPackets3D_Shareware.ADD_PLAYER, wrapper -> {
+            wrapper.passthrough(Types.VAR_INT); // 0 - Entity ID
+            wrapper.passthrough(Types.UUID); // 1 - Player UUID
+            wrapper.passthrough(Types.DOUBLE); // 2 - X
+            wrapper.passthrough(Types.DOUBLE); // 3 - Y
+            wrapper.passthrough(Types.DOUBLE); // 4 - Z
+            wrapper.passthrough(Types.BYTE); // 5 - Yaw
+            wrapper.passthrough(Types.BYTE); // 6 - Pitch
+            final List<EntityData> entityData = wrapper.passthrough(Types1_14.ENTITY_DATA_LIST); // 7 - Entity data
+
+            handleEntityData(wrapper.user(), entityData);
         });
-        this.protocol.registerClientbound(ClientboundPackets3D_Shareware.SET_ENTITY_DATA, new PacketHandlers() {
-            @Override
-            public void register() {
-                map(Types.VAR_INT); // 0 - Entity ID
-                map(Types1_14.ENTITY_DATA_LIST);
-                handler(packetWrapper -> handleEntityData(packetWrapper.user(), packetWrapper.get(Types1_14.ENTITY_DATA_LIST, 0)));
-            }
+        this.protocol.registerClientbound(ClientboundPackets3D_Shareware.SET_ENTITY_DATA, wrapper -> {
+            wrapper.passthrough(Types.VAR_INT); // 0 - Entity ID
+            final List<EntityData> entityData = wrapper.passthrough(Types1_14.ENTITY_DATA_LIST);
+
+            handleEntityData(wrapper.user(), entityData);
         });
     }
 

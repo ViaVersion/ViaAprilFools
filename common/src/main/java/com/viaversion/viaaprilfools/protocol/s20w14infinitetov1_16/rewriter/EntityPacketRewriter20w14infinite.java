@@ -25,8 +25,7 @@ import com.viaversion.viaaprilfools.protocol.s20w14infinitetov1_16.packet.Client
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.minecraft.entities.EntityType;
 import com.viaversion.viaversion.api.minecraft.entities.EntityTypes1_16;
-import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
-import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
+import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.Types1_14;
 import com.viaversion.viaversion.protocols.v1_15_2to1_16.data.AttributeMappings1_16;
@@ -37,24 +36,6 @@ import com.viaversion.viaversion.util.Key;
 import java.util.UUID;
 
 public final class EntityPacketRewriter20w14infinite extends EntityRewriter<ClientboundPackets20w14infinite, Protocol20w14infiniteTo1_16> {
-
-    private final PacketHandler DIMENSION_HANDLER = wrapper -> {
-        final int dimension = wrapper.read(Types.INT);
-        String dimensionType;
-        String dimensionName = switch (dimension) {
-            case -1 -> dimensionType = "minecraft:the_nether";
-            case 0 -> dimensionType = "minecraft:overworld";
-            case 1 -> dimensionType = "minecraft:the_end";
-            default -> {
-                dimensionType = "minecraft:overworld";
-                yield dimensionType + dimension;
-            }
-        };
-
-        wrapper.write(Types.STRING, dimensionType); // dimension type
-        wrapper.write(Types.STRING, dimensionName); // dimension
-        trackWorld(wrapper.user(), dimensionName);
-    };
 
     public EntityPacketRewriter20w14infinite(Protocol20w14infiniteTo1_16 protocol) {
         super(protocol);
@@ -69,7 +50,7 @@ public final class EntityPacketRewriter20w14infinite extends EntityRewriter<Clie
         registerRemoveEntities(ClientboundPackets20w14infinite.REMOVE_ENTITIES);
 
         protocol.registerClientbound(ClientboundPackets20w14infinite.ADD_GLOBAL_ENTITY, ClientboundPackets1_16.ADD_ENTITY, wrapper -> {
-            final int entityId = wrapper.passthrough(Types.VAR_INT); // entity id
+            final int entityId = wrapper.passthrough(Types.VAR_INT);
             tracker(wrapper.user()).addEntity(entityId, EntityTypes1_16.LIGHTNING_BOLT);
 
             wrapper.write(Types.UUID, UUID.randomUUID()); // uuid
@@ -87,46 +68,41 @@ public final class EntityPacketRewriter20w14infinite extends EntityRewriter<Clie
             wrapper.write(Types.SHORT, (short) 0); // velocity
             wrapper.write(Types.SHORT, (short) 0); // velocity
         });
-        protocol.registerClientbound(ClientboundPackets20w14infinite.RESPAWN, new PacketHandlers() {
-            @Override
-            public void register() {
-                handler(DIMENSION_HANDLER);
-                map(Types.LONG); // Seed
-                map(Types.UNSIGNED_BYTE); // Gamemode
-                handler(wrapper -> {
-                    wrapper.write(Types.BYTE, (byte) -1); // Previous gamemode, set to none
+        protocol.registerClientbound(ClientboundPackets20w14infinite.RESPAWN, wrapper -> {
+            handleDimension(wrapper);
 
-                    final String levelType = wrapper.read(Types.STRING);
-                    wrapper.write(Types.BOOLEAN, false); // debug
-                    wrapper.write(Types.BOOLEAN, levelType.equals("flat"));
-                    wrapper.write(Types.BOOLEAN, true); // keep all playerdata
-                });
-            }
+            wrapper.passthrough(Types.LONG); // Seed
+            wrapper.passthrough(Types.UNSIGNED_BYTE); // Gamemode
+
+            wrapper.write(Types.BYTE, (byte) -1); // Previous gamemode, set to none
+
+            final String levelType = wrapper.read(Types.STRING);
+            wrapper.write(Types.BOOLEAN, false); // debug
+            wrapper.write(Types.BOOLEAN, levelType.equals("flat"));
+            wrapper.write(Types.BOOLEAN, true); // keep all playerdata
         });
-        protocol.registerClientbound(ClientboundPackets20w14infinite.LOGIN, new PacketHandlers() {
-            @Override
-            public void register() {
-                map(Types.INT); // Entity ID
-                map(Types.UNSIGNED_BYTE); //  Gamemode
-                handler(wrapper -> {
-                    wrapper.write(Types.BYTE, (byte) -1); // Previous gamemode, set to none
-                    wrapper.write(Types.STRING_ARRAY, DimensionRegistries1_16.getWorldNames()); // World list - only used for command completion
-                    wrapper.write(Types.NAMED_COMPOUND_TAG, DimensionRegistries1_16.getDimensionsTag()); // Dimension registry
-                });
-                handler(DIMENSION_HANDLER); // Dimension
-                map(Types.LONG); // Seed
-                map(Types.UNSIGNED_BYTE); // Max players
-                handler(playerTrackerHandler());
-                handler(wrapper -> {
-                    final String type = wrapper.read(Types.STRING);// level type
-                    wrapper.passthrough(Types.VAR_INT); // View distance
-                    wrapper.passthrough(Types.BOOLEAN); // Reduced debug info
-                    wrapper.passthrough(Types.BOOLEAN); // Show death screen
+        protocol.registerClientbound(ClientboundPackets20w14infinite.LOGIN, wrapper -> {
+            final int entityId = wrapper.passthrough(Types.INT);
+            wrapper.passthrough(Types.UNSIGNED_BYTE); //  Gamemode
 
-                    wrapper.write(Types.BOOLEAN, false); // Debug
-                    wrapper.write(Types.BOOLEAN, type.equals("flat"));
-                });
-            }
+            wrapper.write(Types.BYTE, (byte) -1); // Previous gamemode, set to none
+            wrapper.write(Types.STRING_ARRAY, DimensionRegistries1_16.getWorldNames()); // World list - only used for command completion
+            wrapper.write(Types.NAMED_COMPOUND_TAG, DimensionRegistries1_16.getDimensionsTag()); // Dimension registry
+
+            handleDimension(wrapper); // Dimension
+
+            wrapper.passthrough(Types.LONG); // Seed
+            wrapper.passthrough(Types.UNSIGNED_BYTE); // Max players
+
+            trackPlayer(wrapper.user(), entityId);
+
+            final String type = wrapper.read(Types.STRING);// level type
+            wrapper.passthrough(Types.VAR_INT); // View distance
+            wrapper.passthrough(Types.BOOLEAN); // Reduced debug info
+            wrapper.passthrough(Types.BOOLEAN); // Show death screen
+
+            wrapper.write(Types.BOOLEAN, false); // Debug
+            wrapper.write(Types.BOOLEAN, type.equals("flat"));
         });
         protocol.registerClientbound(ClientboundPackets20w14infinite.UPDATE_ATTRIBUTES, wrapper -> {
             wrapper.passthrough(Types.VAR_INT);
@@ -168,6 +144,24 @@ public final class EntityPacketRewriter20w14infinite extends EntityRewriter<Clie
                 wrapper.set(Types.INT, 0, actualSize);
             }
         });
+    }
+
+    private void handleDimension(final PacketWrapper wrapper) {
+        final int dimension = wrapper.read(Types.INT);
+        String dimensionType;
+        String dimensionName = switch (dimension) {
+            case -1 -> dimensionType = "minecraft:the_nether";
+            case 0 -> dimensionType = "minecraft:overworld";
+            case 1 -> dimensionType = "minecraft:the_end";
+            default -> {
+                dimensionType = "minecraft:overworld";
+                yield dimensionType + dimension;
+            }
+        };
+
+        wrapper.write(Types.STRING, dimensionType); // dimension type
+        wrapper.write(Types.STRING, dimensionName); // dimension
+        trackWorld(wrapper.user(), dimensionName);
     }
 
     @Override

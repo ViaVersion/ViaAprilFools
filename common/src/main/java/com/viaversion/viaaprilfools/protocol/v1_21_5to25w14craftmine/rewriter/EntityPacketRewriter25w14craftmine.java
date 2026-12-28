@@ -73,9 +73,6 @@ public final class EntityPacketRewriter25w14craftmine extends EntityRewriter<Cli
             updatePlayerSpawnInfo(wrapper);
             trackPlayer(wrapper.user(), entityId);
 
-            wrapper.send(Protocol1_21_5To_25w14craftmine.class);
-            wrapper.cancel();
-
             final PacketWrapper updatePlayerUnlocks = PacketWrapper.create(ClientboundPackets25w14craftmine.UPDATE_PLAYER_UNLOCKS, wrapper.user());
             updatePlayerUnlocks.write(Types.VAR_INT, entityId);
             updatePlayerUnlocks.write(Types.BOOLEAN, true); // Reset
@@ -94,7 +91,7 @@ public final class EntityPacketRewriter25w14craftmine extends EntityRewriter<Cli
                 updatePlayerUnlocks.write(Types.VAR_INT, effect);
                 updatePlayerUnlocks.write(Types.BOOLEAN, true); // Obtained
             }
-            updatePlayerUnlocks.send(Protocol1_21_5To_25w14craftmine.class);
+            updatePlayerUnlocks.sendAfter(wrapper, Protocol1_21_5To_25w14craftmine.class);
         });
         protocol.registerClientbound(ClientboundPackets1_21_5.RESPAWN, this::updatePlayerSpawnInfo);
     }
